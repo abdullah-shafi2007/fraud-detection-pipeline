@@ -1,0 +1,27 @@
+# Python generated files
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+.aws/
+*.pem
+
+# Generated datasets and model artifacts
+data/
+models/
+*.pkl
+*.joblib
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
