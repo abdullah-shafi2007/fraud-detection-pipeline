@@ -13,23 +13,22 @@ def main():
     URL = os.getenv("API_URL")
 
     try:
+        #create the session
         with requests.Session() as session:
             while True:
+                #get the transaction
                 transaction = generate_transaction()
-
                 print(json.dumps(transaction))
-
-                try:
-                    response = send_transaction(
-                        transaction, URL, session
-                    )
-
+                try: 
+                    response = send_transaction(transaction, URL, session)
                     print(response.status_code)
+                    print(response.json())
 
                 except requests.exceptions.RequestException as e:
-                    print(f"Request failed: {e}")
+                    print(e)
 
                 time.sleep(1)
+
 
     except KeyboardInterrupt:
         print("\nTransaction generator stopped.")
