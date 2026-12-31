@@ -3,8 +3,8 @@ WITH customer_history AS (
         amount,
         timestamp
     FROM public.transactions
-    WHERE customer_id = :'customer_id'::INTEGER
-    AND timestamp < :'as_of'::TIMESTAMPTZ
+    WHERE customer_id = %(customer_id)s::INTEGER
+    AND timestamp < %(as_of)s::TIMESTAMPTZ
 ),
 customer_statistics AS (
     SELECT
@@ -12,7 +12,7 @@ customer_statistics AS (
 
         COUNT(*) FILTER (
             WHERE timestamp >=
-                :'as_of'::TIMESTAMPTZ
+                %(as_of)s::TIMESTAMPTZ
                 - INTERVAL '5 minutes'
         ) AS transaction_count_5m,
 
@@ -33,19 +33,19 @@ SELECT
     historical_maximum,
     historical_stddev,
 
-    :'current_amount'::NUMERIC
+    %(current_amount)s::NUMERIC
         / NULLIF(historical_average, 0)
         AS amount_ratio,
 
     (
-        :'current_amount'::NUMERIC
+        %(current_amount)s::NUMERIC
         - historical_average
     ) / NULLIF(historical_stddev, 0)
         AS standardized_amount,
 
     EXTRACT(
         EPOCH FROM (
-            :'as_of'::TIMESTAMPTZ
+            %(as_of)s::TIMESTAMPTZ
             - last_transaction_time
         )
     ) AS seconds_since_last_transaction

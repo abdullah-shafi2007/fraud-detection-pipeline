@@ -3,6 +3,9 @@ import psycopg
 from decimal import Decimal
 from dotenv import load_dotenv
 from psycopg.rows import dict_row
+from pathlib import Path
+
+SQL_DIR = Path(__file__).resolve().parents[1] / "sql"
 
 load_dotenv()
 
@@ -73,4 +76,41 @@ def get_transaction(transaction_id):
     with get_connection() as conn:
         with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(query, (transaction_id,))
+            return cur.fetchone()
+
+
+def get_customer_transactions(customer_id, limit=50):
+
+    query = """
+        SELECT *
+        FROM public.transactions
+        WHERE customer_id = %s
+        ORDER BY timestamp DESC, transaction_id DESC
+        LIMIT %s;
+    """
+
+    with get_connection() as conn:
+        with conn.cursor(row_factory=dict_row) as cur:
+            cur.execute(
+                query,
+                (customer_id, limit)
+            )
+
+            return cur.fetchall()
+
+
+def get_customer_features(customer_id, as_of, current_amount):
+    query = (
+        SQL_DIR / "queries" / "customer_features.sql"
+    ).read_text(encoding="utf-8")
+
+    parameters = {
+        "customer_id": customer_id,
+        "as_of": as_of,
+        "current_amount": Decimal(str(current_amount))
+    }
+
+    with get_connection() as conn:
+        with conn.cursor(row_factory=dict_row) as cur:
+            cur.execute(query, parameters)
             return cur.fetchone()
